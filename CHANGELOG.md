@@ -21,6 +21,7 @@ The HTTP cache of 3.1 is removed. The bundle is rewritten as the cache infrastru
 
 ### Changed
 
+- **BREAKING** Every PHP file is in strict mode (`declare(strict_types=1)`): a scalar of the wrong type given to a method of the bundle (an `int` for a `string`, a numeric string for an `int`…) throws a `TypeError` instead of being converted
 - Sources moved to `src/` (PSR-4 `Austral\CacheBundle\` → `src/`).
 - **BREAKING** Requires PHP 8.4, Symfony 7.4 and Doctrine ORM 3.
 - **BREAKING** Services are defined explicitly (no autowiring, no autoconfiguration). The service ids are the class names and are private; `austral.cache.config`, `austral.cache.result` and `austral.cache.render` are public aliases. In 3.1, `austral.cache.config` was the service id and the class name was an alias.
