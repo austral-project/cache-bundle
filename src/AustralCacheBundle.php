@@ -20,6 +20,8 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 /**
  * Austral Cache Bundle.
  *
+ * Its resources follow the structure recommended by Symfony, at the root of the package: config/.
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 class AustralCacheBundle extends Bundle
@@ -31,5 +33,14 @@ class AustralCacheBundle extends Bundle
   {
     parent::build($container);
     $container->addCompilerPass(new ResultKeyPass());
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  public function getPath(): string
+  {
+    // Modern structure: config/ is at the root of the bundle
+    return \dirname(__DIR__);
   }
 }

@@ -91,7 +91,7 @@ class AustralCacheExtension extends Extension implements PrependExtensionInterfa
     $config = $this->processConfiguration(new Configuration(), $configs);
     $container->setParameter('austral_cache', $config);
 
-    $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
+    $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2).'/config'));
     $loader->load('services.yaml');
 
     // A context provider of the application is tagged automatically (rule 6 of the convention).

@@ -28,6 +28,7 @@ The HTTP cache of 3.1 is removed. The bundle is rewritten as the cache infrastru
 - **BREAKING** The XML namespace of the bundle configuration is `https://austral.dev/schema/dic/austral_cache` (it was `https://austral.app/schema/dic/austral_cache`).
 - The extension no longer reads `config/bundles.php` of the application.
 - The bundle no longer suggests admin-bundle and website-bundle: it depends on no feature of Austral.
+- Structure recommended by Symfony: `config/` at the root of the package (`AustralCacheBundle::getPath()`).
 
 ### Removed
 
