@@ -17,6 +17,7 @@ use Austral\CacheBundle\Cache\CacheTag;
 use Austral\CacheBundle\Cache\RenderCache;
 use Austral\CacheBundle\Cache\ResultCache;
 use Austral\CacheBundle\Event\CacheInvalidatedEvent;
+use Austral\Contracts\Translate\TranslateChildInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\PersistentCollection;
@@ -27,6 +28,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * Invalidates the caches when entities are saved.
  *
  * - onFlush notes the inserted, updated and deleted entities, and the owners of the changed collections;
+ *   a translation also counts as a change of its master;
  * - postFlush, once the data is in the database: invalidates their tags in the render cache, deletes the
  *   result keys declared for their classes (tag austral.cache.result_key), then dispatches
  *   CacheInvalidatedEvent.
@@ -123,6 +125,9 @@ class EntityCacheListener implements ResetInterface
   }
 
   /**
+   * Notes the class and the tags of the entity, and those of its master when it is a translation: the renders
+   * and the results are declared with the master.
+   *
    * @param object $entity
    *
    * @return void
@@ -133,6 +138,10 @@ class EntityCacheListener implements ResetInterface
     foreach (CacheTag::forEntity($entity) as $tag)
     {
       $this->tags[$tag] = true;
+    }
+    if ($entity instanceof TranslateChildInterface)
+    {
+      $this->collect($entity->getMaster());
     }
   }
 

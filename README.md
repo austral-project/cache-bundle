@@ -123,6 +123,7 @@ final class CurrentThemeContext implements CacheContextProviderInterface
 ### Invalidation and rebuild
 
 - After each flush that inserts, updates or deletes entities, their tags are invalidated, the result keys declared for their classes are deleted, and `CacheInvalidatedEvent` (`austral.cache.invalidated`) is dispatched: a bundle can rebuild its cache right away.
+- A translation (`TranslateChildInterface`) counts as a change of its master: give the master only in `entities`, or its class in the tag of a result key.
 - Changes made outside Doctrine (DQL bulk updates, SQL) are not seen. Rebuild the caches after them, or after a deployment:
 
 ```bash

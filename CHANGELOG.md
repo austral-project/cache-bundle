@@ -15,7 +15,7 @@ The HTTP cache of 3.1 is removed. The bundle is rewritten as the cache infrastru
 - `Cache\RenderCache` (`austral.cache.render`): cache of HTML renders, `get($name, $id, $callback, $entities, $tags, $ttl)`. The callback is only called when the render is not in the cache. The key is the name, the id and the context given by the `Cache\CacheContextProviderInterface` services (tag `austral.cache.context_provider`, autoconfigured); the render is tagged with the entities it uses. `disable()` renders without the cache until the end of the request.
 - `Cache\LocaleCacheContext`: the locale of the current request is part of the key of the renders, so that each language has its own render.
 - `Cache\CacheTag`: tags `austral.entity.<class>`, `austral.entity.<class>.<id>` and `austral.render.<name>.<id>`, without the characters reserved by PSR-6.
-- `Listener\EntityCacheListener`: after each flush that inserts, updates or deletes entities, invalidates their tags and deletes the result keys declared for their classes, then dispatches `Event\CacheInvalidatedEvent` (`austral.cache.invalidated`).
+- `Listener\EntityCacheListener`: after each flush that inserts, updates or deletes entities, invalidates their tags and deletes the result keys declared for their classes, then dispatches `Event\CacheInvalidatedEvent` (`austral.cache.invalidated`). A translation (`TranslateChildInterface`) counts as a change of its master: the renders and the keys of the master are invalidated too.
 - `Event\CacheRebuildEvent` (`austral.cache.rebuild`), `Listener\CacheRebuildListener` and the `austral:cache:rebuild` command (`--result`, `--render`): clear the caches and let the bundles rebuild theirs.
 - Tests of the container, of the caches, of the tags and of the Doctrine listener.
 
