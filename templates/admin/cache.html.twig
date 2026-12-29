@@ -3,7 +3,8 @@
  #
  # (c) Austral <support@austral.dev>
  #
- # Page of the caches (CacheAdmin), with the components of the design system: a section by pool (the renders, the
+ # Page of the caches (CacheAdmin), the headband of the module page then the components of the design system: a
+ # section by pool in the secondary theme (section-theme-secondary) (the renders, the
  # results) and a collapsible card by type, closed by default (open for the type whose entries are listed). Variables:
  # module, limit and pools: name, enabled, contents (CacheContents, null when the pool cannot be read), groups (name,
  # count, stale, url: the list of its entries, clear_url: the POST that clears a type, entries: the entries of the group
@@ -17,82 +18,81 @@
 {%- trans_default_domain 'austral' -%}
 
 {%- block content -%}
-  <twig:Austral:Headband title="{{ ('pages.names.' ~ module.definition.translationKey ~ '.plural')|trans({}, 'austral') }}" picto="{{ module.definition.picto }}">
-    <twig:block name="actions">
-      {{- include('@AustralAdmin/module/_languages.html.twig') -}}
-    </twig:block>
-  </twig:Austral:Headband>
-
+  {{- parent() -}}
   {%- for pool in pools -%}
     {%- set contents = pool.contents -%}
-    <section class="austral-admin-card austral-cache-pool austral-cache-pool--{{ pool.name }}" aria-labelledby="austral-cache-{{ pool.name }}-title">
-      <div class="austral-admin-row">
-        <twig:Austral:Title htmlTag="h2" size="md" value="{{ ('cache.pools.' ~ pool.name ~ '.title')|trans({}, 'austral')|e }}" id="austral-cache-{{ pool.name }}-title"/>
-        {%- if contents is not null -%}
-          <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': contents.count}, 'austral') }}"/>
-          {%- if contents.stale > 0 -%}
-            <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': contents.stale}, 'austral') }}"/>
+    <div class="pdb30">
+      <section class="section-theme-secondary austral-cache-pool austral-cache-pool--{{ pool.name }}" aria-labelledby="austral-cache-{{ pool.name }}-title">
+        <div class="austral-admin-row pdb10">
+          <twig:Austral:Title htmlTag="h2" size="md" value="{{ ('cache.pools.' ~ pool.name ~ '.title')|trans({}, 'austral')|e }}" id="austral-cache-{{ pool.name }}-title"/>
+          {%- if contents is not null -%}
+            <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': contents.count}, 'austral') }}"/>
+            {%- if contents.stale > 0 -%}
+              <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': contents.stale}, 'austral') }}"/>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if pool.enabled -%}
+            <span class="austral-admin-row-end">
+              {{- include('@AustralCache/admin/_clear.html.twig', {url: pool.clear_url, label: ('cache.actions.clear_' ~ pool.name)|trans({}, 'austral'), question: ('cache.confirm.clear_' ~ pool.name)|trans({}, 'austral')}) -}}
+            </span>
+          {%- endif -%}
+        </div>
+        <div class="pdb20">
+          <twig:Austral:Text size="sm" value="{{ ('cache.pools.' ~ pool.name ~ '.description')|trans({}, 'austral')|e }}"/>
+        </div>
+
+        {%- if not pool.enabled -%}
+          <twig:Austral:Text size="sm" value="{{ 'cache.disabled'|trans({}, 'austral')|e }}"/>
+        {%- elseif contents is null -%}
+          <twig:Austral:Text size="sm" value="{{ 'cache.unavailable'|trans({}, 'austral')|e }}"/>
+        {%- elseif contents.groups is empty -%}
+          <twig:Austral:Text size="sm" value="{{ 'cache.empty'|trans({}, 'austral')|e }}"/>
+        {%- else -%}
+          {%- if pool.type is not null -%}
+            <twig:Austral:Button href="{{ pool.all_url }}" entitled="{{ 'cache.all'|trans({}, 'austral') }}" theme="ghost" size="sm" pictoLoad="{{ false }}"/>
+          {%- endif -%}
+          {%- for group in pool.groups -%}
+            {%- set label_key = 'cache.types.' ~ group.name -%}
+            {%- set label = label_key|trans({}, 'austral') != label_key ? label_key|trans({}, 'austral') : group.name -%}
+            <div class="austral-cache-group pdb10" data-cache-type="{{ group.name }}">
+              <twig:Austral:Card id="austral-cache-{{ pool.name }}-{{ group.name }}" title="{{ label }}" collapsible="{{ true }}" open="{{ pool.type == group.name }}">
+                <twig:block name="actions">
+                  <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': group.count}, 'austral') }}"/>
+                  {%- if group.stale > 0 -%}
+                    <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': group.stale}, 'austral') }}"/>
+                  {%- endif -%}
+                </twig:block>
+                <twig:block name="content">
+                  {%- if group.entries is not empty -%}
+                    {%- set items = [] -%}
+                    {%- for entry in group.entries -%}
+                      {%- set items = items|merge([{
+                        label: entry.id != '' ? entry.id : entry.key,
+                        description: entry.key,
+                        value: [
+                          entry.size < 1024 ? entry.size ~ ' B' : (entry.size / 1024)|number_format(1) ~ ' KB',
+                          entry.expiresAt is null ? 'cache.fields.never'|trans({}, 'austral') : 'cache.fields.expires'|trans({'%date%': entry.expiresAt|date('Y-m-d H:i')}),
+                        ],
+                        status: entry.stale ? 'warning' : null,
+                        statusLabel: entry.stale ? 'cache.fields.stale'|trans({}, 'austral') : null,
+                      }]) -%}
+                    {%- endfor -%}
+                    <twig:Austral:Details class="austral-cache-entries" items="{{ items }}"/>
+                  {%- elseif pool.type != group.name -%}
+                    <twig:Austral:Button href="{{ group.url }}" entitled="{{ 'cache.show'|trans({}, 'austral') }}" theme="ghost" size="sm" pictoLoad="{{ false }}"/>
+                  {%- endif -%}
+                  {%- if group.clear_url is not null and pool.enabled -%}
+                    {{- include('@AustralCache/admin/_clear.html.twig', {url: group.clear_url, label: 'cache.actions.clear_type'|trans({'%type%': label}, 'austral'), question: 'cache.confirm.clear_type'|trans({'%type%': label}, 'austral')}) -}}
+                  {%- endif -%}
+                </twig:block>
+              </twig:Austral:Card>
+            </div>
+          {%- endfor -%}
+          {%- if pool.truncated -%}
+            <twig:Austral:Text size="sm" value="{{ 'cache.truncated'|trans({'%listed%': pool.listed}, 'austral')|e }}"/>
           {%- endif -%}
         {%- endif -%}
-        {%- if pool.enabled -%}
-          <span class="austral-admin-row-end">
-            {{- include('@AustralCache/admin/_clear.html.twig', {url: pool.clear_url, label: ('cache.actions.clear_' ~ pool.name)|trans({}, 'austral'), question: ('cache.confirm.clear_' ~ pool.name)|trans({}, 'austral')}) -}}
-          </span>
-        {%- endif -%}
-      </div>
-      <twig:Austral:Text size="sm" value="{{ ('cache.pools.' ~ pool.name ~ '.description')|trans({}, 'austral')|e }}"/>
-
-      {%- if not pool.enabled -%}
-        <twig:Austral:Text size="sm" value="{{ 'cache.disabled'|trans({}, 'austral')|e }}"/>
-      {%- elseif contents is null -%}
-        <twig:Austral:Text size="sm" value="{{ 'cache.unavailable'|trans({}, 'austral')|e }}"/>
-      {%- elseif contents.groups is empty -%}
-        <twig:Austral:Text size="sm" value="{{ 'cache.empty'|trans({}, 'austral')|e }}"/>
-      {%- else -%}
-        {%- if pool.type is not null -%}
-          <twig:Austral:Button href="{{ pool.all_url }}" entitled="{{ 'cache.all'|trans({}, 'austral') }}" theme="ghost" size="sm" pictoLoad="{{ false }}"/>
-        {%- endif -%}
-        {%- for group in pool.groups -%}
-          {%- set label_key = 'cache.types.' ~ group.name -%}
-          {%- set label = label_key|trans({}, 'austral') != label_key ? label_key|trans({}, 'austral') : group.name -%}
-          <div class="austral-cache-group pdb10" data-cache-type="{{ group.name }}">
-            <twig:Austral:Card id="austral-cache-{{ pool.name }}-{{ group.name }}" title="{{ label }}" collapsible="{{ true }}" open="{{ pool.type == group.name }}">
-              <twig:block name="actions">
-                <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': group.count}, 'austral') }}"/>
-                {%- if group.stale > 0 -%}
-                  <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': group.stale}, 'austral') }}"/>
-                {%- endif -%}
-              </twig:block>
-              <twig:block name="content">
-                {%- if group.entries is not empty -%}
-                  {%- set items = [] -%}
-                  {%- for entry in group.entries -%}
-                    {%- set items = items|merge([{
-                      label: entry.id != '' ? entry.id : entry.key,
-                      description: entry.key,
-                      value: [
-                        entry.size < 1024 ? entry.size ~ ' B' : (entry.size / 1024)|number_format(1) ~ ' KB',
-                        entry.expiresAt is null ? 'cache.fields.never'|trans({}, 'austral') : 'cache.fields.expires'|trans({'%date%': entry.expiresAt|date('Y-m-d H:i')}),
-                      ],
-                      status: entry.stale ? 'warning' : null,
-                      statusLabel: entry.stale ? 'cache.fields.stale'|trans({}, 'austral') : null,
-                    }]) -%}
-                  {%- endfor -%}
-                  <twig:Austral:Details class="austral-cache-entries" items="{{ items }}"/>
-                {%- elseif pool.type != group.name -%}
-                  <twig:Austral:Button href="{{ group.url }}" entitled="{{ 'cache.show'|trans({}, 'austral') }}" theme="ghost" size="sm" pictoLoad="{{ false }}"/>
-                {%- endif -%}
-                {%- if group.clear_url is not null and pool.enabled -%}
-                  {{- include('@AustralCache/admin/_clear.html.twig', {url: group.clear_url, label: 'cache.actions.clear_type'|trans({'%type%': label}, 'austral'), question: 'cache.confirm.clear_type'|trans({'%type%': label}, 'austral')}) -}}
-                {%- endif -%}
-              </twig:block>
-            </twig:Austral:Card>
-          </div>
-        {%- endfor -%}
-        {%- if pool.truncated -%}
-          <twig:Austral:Text size="sm" value="{{ 'cache.truncated'|trans({'%listed%': pool.listed}, 'austral')|e }}"/>
-        {%- endif -%}
-      {%- endif -%}
-    </section>
+      </section>
+    </div>
   {%- endfor -%}
 {%- endblock -%}
