@@ -14,7 +14,7 @@ cache:
       title:                                    Résultats
       description:                              'Les résultats des requêtes de la base de données gardés par les bundles, vidés quand les éléments qu''ils lisent sont enregistrés.'
   count:                                        '{0} Aucune entrée|{1} 1 entrée|]1,Inf[ %count% entrées'
-  stale_count:                                  '{1} 1 entrée à reconstruire|]1,Inf[ %count% entrées à reconstruire'
+  stale_count:                                  '{1} 1 entrée périmée|]1,Inf[ %count% entrées périmées'
   empty:                                        'Le cache est vide.'
   disabled:                                     "Ce cache n'est pas activé."
   unavailable:                                  'Les entrées de ce cache ne peuvent pas être lues ici (un pool de cache de l''application, un cache désactivé ou un serveur injoignable).'
@@ -24,7 +24,7 @@ cache:
   fields:
     expires:                                    'Expire le %date%'
     never:                                      Sans expiration
-    stale:                                      À reconstruire
+    stale:                                      Périmée
   actions:
     clear_render:                               Vider le cache des rendus
     clear_result:                               Vider le cache des résultats

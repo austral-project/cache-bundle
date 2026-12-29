@@ -21,6 +21,6 @@ austral_admin:
       actions:
         index:                    index
       navigation:
-        position:                 1050
+        position:                 2010
       tile:
         enabled:                  false

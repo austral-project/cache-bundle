@@ -1,0 +1,14 @@
+{#
+ # This file is part of the Austral Cache Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # A button that clears a cache: a form in POST with the CSRF token of the admin, confirmed by the confirmation modal
+ # of the layout (data-confirm). Variables: url, label, question.
+ #}
+<form method="post" action="{{ url }}" class="austral-cache-clear" data-confirm="{{ question }}" data-confirm-yes="{{ 'confirm.yes'|trans({}, 'austral') }}" data-confirm-no="{{ 'confirm.no'|trans({}, 'austral') }}" data-confirm-color="tertiary">
+  <input type="hidden" name="_token" value="{{ austral_admin_csrf_token() }}">
+  <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ label }}" theme="outline" color="tertiary" size="sm" pictoLoad="{{ false }}">
+    <twig:block name="picto"><twig:Austral:Picto name="austral-picto/refresh"/></twig:block>
+  </twig:Austral:Button>
+</form>

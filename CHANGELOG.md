@@ -10,6 +10,7 @@ The HTTP cache of 3.1 is removed. The bundle is rewritten as the cache infrastru
 
 ### Added
 
+- Navigation of the admin: the position of the module cache is 2010 (1050 before), after the logs
 - Configuration `austral_cache`: `enabled`, `adapter` (`filesystem`, `redis` or `pool`), `dsn`, `pool`, `ttl`. With the filesystem and redis adapters, two pools are declared in FrameworkBundle: `austral_cache.result` and `austral_cache.render` (tag aware). With the pool adapter, a pool of the application is used.
 - `Cache\ResultCache` (`austral.cache.result`): Doctrine result cache, `apply($query, $key)`. The SQL rows are cached; the entities are hydrated and managed as usual. A bundle declares its keys and the class that invalidates them with the `austral.cache.result_key` service tag (`key`, `class`), collected by `DependencyInjection\Compiler\ResultKeyPass`.
 - `Cache\RenderCache` (`austral.cache.render`): cache of HTML renders, `get($name, $id, $callback, $entities, $tags, $ttl)`. The callback is only called when the render is not in the cache. The key is the name, the id and the context given by the `Cache\CacheContextProviderInterface` services (tag `austral.cache.context_provider`, autoconfigured); the render is tagged with the entities it uses. `disable()` renders without the cache until the end of the request.

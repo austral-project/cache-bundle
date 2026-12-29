@@ -14,7 +14,7 @@ cache:
       title:                                    Results
       description:                              'The results of the queries of the database kept by the bundles, cleared when the elements they read are saved.'
   count:                                        '{0} No entry|{1} 1 entry|]1,Inf[ %count% entries'
-  stale_count:                                  '{1} 1 entry to rebuild|]1,Inf[ %count% entries to rebuild'
+  stale_count:                                  '{1} 1 outdated entry|]1,Inf[ %count% outdated entries'
   empty:                                        'The cache is empty.'
   disabled:                                     'This cache is not enabled.'
   unavailable:                                  'The entries of this cache cannot be read here (a cache pool of the application, a cache disabled or a server that cannot be reached).'
@@ -24,7 +24,7 @@ cache:
   fields:
     expires:                                    'Expires on %date%'
     never:                                      No expiration
-    stale:                                      To rebuild
+    stale:                                      Outdated
   actions:
     clear_render:                               Clear the cache of the renders
     clear_result:                               Clear the cache of the results
