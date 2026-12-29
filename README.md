@@ -16,6 +16,7 @@ Cache infrastructure of Austral: a Doctrine result cache and a cache of HTML ren
 - Symfony 7.4
 - Doctrine ORM 3
 - FrameworkBundle, to create the cache pools (filesystem or redis adapter)
+- austral/admin-bundle 4 (optional): the page of the caches and the values of the dashboard (see [Administration](#administration))
 
 ## Installation
 
@@ -133,6 +134,54 @@ php bin/console austral:cache:rebuild --render   # HTML renders
 ```
 
 The command dispatches `CacheRebuildEvent` (`austral.cache.rebuild`): the pools are cleared first, then the bundles rebuild their caches. You can dispatch it from your code too.
+
+### Reading the caches
+
+`Inspector\CacheInspector` (`austral.cache.inspector`) reads the storage of the two pools: the number of entries and
+the entries, filtered by the beginning of their keys. Nothing is read before a call.
+
+```php
+use Austral\CacheBundle\Cache\CacheTag;
+use Austral\CacheBundle\Inspector\CacheInspector;
+
+// The renders "component" (RenderCache::key(): "austral.render.<name>.<id>" and the fingerprint of the context)
+$contents = $inspector->inspect(CacheInspector::RENDER, [CacheTag::forRender('component').'.'], 50);
+$contents?->getCount();    // entries (the stale ones apart), null: the pool cannot be read
+$contents?->getStale();    // entries invalidated by a tag, still in the storage
+$contents?->getGroups();   // ['component' => ['count' => 12, 'stale' => 1]]
+$contents?->getEntries();  // the first 50 entries by key (CacheEntry: key, group, id, size, expiration, stale)
+```
+
+- `filesystem`: the files of the pool (its directory and its namespace are those of FrameworkBundle, read by
+  `DependencyInjection\Compiler\CacheInspectorPass`); `redis`: the keys of the namespace of the pool, by `SCAN`
+  (never `KEYS`), then `MGET`, on a phpredis connection (`\Redis`). With the `pool` adapter, a disabled cache, Predis,
+  a Redis cluster or a server that cannot be reached, the pool is not available: `inspect()` gives `null` (an error is
+  logged).
+- An expired entry is left out. The tags of the renders are stored in entries of their own: they are not counted. An
+  entry whose tag was invalidated stays in the storage until it is rendered again or the pool is cleared: it is listed
+  as stale, and not counted.
+- Every entry of the pool is read (its metadata tells its tags and its expiration): the limit only limits the list. The
+  metadata are read in the format of `serialize()` (the default marshaller of symfony/cache): with igbinary or another
+  marshaller, the entries are counted and none is stale. On Redis, the expiration of an entry without metadata (a
+  result of Doctrine) is not shown.
+
+### Administration
+
+With admin-bundle, the page module `cache` (route `cache`, role `ROLE_CACHE`, `Bridge\Admin\CacheAdmin`) shows the
+entries of the two pools: the renders by type (the name of the render: `content_block_block`, `content_block_tree`…;
+a bundle names its types with the translations `cache.types.<name>`, domain `austral`) and the results by group (the
+first part of their key), with their id, their size and their expiration. The list is limited to 100 entries by pool;
+a type chosen lists its entries only. Its role gives the right to see the entries and to clear the caches; the
+buttons send a POST with the CSRF token of the admin and ask for a confirmation:
+
+- `?clear=result`: the cache of the results (`ResultCache::clear()`);
+- `?clear=render`: the cache of the renders (`RenderCache::clear()`);
+- `?clear=type&type=<name>`: the renders of a type, in every context (`RenderCache::invalidate()`).
+
+On the dashboard (`Bridge\Admin\DashboardListener`), for the users who have the role of the module: the tile
+"Entries in cache: renders · results" (a link to the module) and the action "Clear the cache of the results" (a POST
+action of the dashboard, with a confirmation). The application changes or disables the module in
+`config/packages/austral_admin.yaml` (`austral_admin.modules.cache`).
 
 ## Documentation
 

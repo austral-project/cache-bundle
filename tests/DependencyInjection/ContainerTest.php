@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace Austral\CacheBundle\Tests\DependencyInjection;
 
+use Austral\AdminBundle\DependencyInjection\AustralAdminExtension;
 use Austral\CacheBundle\AustralCacheBundle;
+use Austral\CacheBundle\Bridge\Admin\CacheAdmin;
+use Austral\CacheBundle\Bridge\Admin\DashboardListener;
 use Austral\CacheBundle\Cache\CacheContextProviderInterface;
 use Austral\CacheBundle\Cache\LocaleCacheContext;
 use Austral\CacheBundle\Cache\RenderCache;
@@ -21,6 +24,7 @@ use Austral\CacheBundle\Cache\ResultCache;
 use Austral\CacheBundle\Command\CacheRebuildCommand;
 use Austral\CacheBundle\Configuration\CacheConfiguration;
 use Austral\CacheBundle\DependencyInjection\AustralCacheExtension;
+use Austral\CacheBundle\Inspector\CacheInspector;
 use Austral\CacheBundle\Listener\CacheRebuildListener;
 use Austral\CacheBundle\Listener\EntityCacheListener;
 use Austral\CacheBundle\Tests\Fixtures\TestContextProvider;
@@ -52,6 +56,7 @@ final class ContainerTest extends TestCase
    */
   private const array PUBLIC_ALIASES = [
     'austral.cache.config' => CacheConfiguration::class,
+    'austral.cache.inspector' => CacheInspector::class,
     'austral.cache.render' => RenderCache::class,
     'austral.cache.result' => ResultCache::class,
   ];
@@ -316,6 +321,50 @@ final class ContainerTest extends TestCase
     self::assertNotSame(self::renderCache(self::compiledContainer())->key('component', 12), self::renderCache($container)->key('component', 12));
   }
 
+  /**
+   * Without FrameworkBundle, the pools cannot be read: the inspector says it, it reads nothing.
+   */
+  public function testWithoutFrameworkBundleTheInspectorHasNoStorage(): void
+  {
+    $inspector = self::compiledContainer()->get(CacheInspector::class);
+
+    self::assertInstanceOf(CacheInspector::class, $inspector);
+    self::assertFalse($inspector->isAvailable(CacheInspector::RENDER));
+    self::assertNull($inspector->inspect(CacheInspector::RESULT));
+  }
+
+  /**
+   * With admin-bundle: the page module of the caches and the listener of the dashboard (the services of admin-bundle
+   * they use are those of its container).
+   */
+  public function testTheBridgeOfTheAdminIsLoadedWithAdminBundle(): void
+  {
+    $container = new ContainerBuilder();
+    $container->setParameter('kernel.bundles', ['AustralAdminBundle' => 'Austral\\AdminBundle\\AustralAdminBundle']);
+    new AustralCacheExtension()->load([], $container);
+
+    self::assertSame([[]], $container->getDefinition(CacheAdmin::class)->getTag('austral.admin'));
+    self::assertEquals(new Reference(CacheInspector::class), $container->getDefinition(CacheAdmin::class)->getArgument('$inspector'));
+    self::assertSame([['event' => 'austral.admin.dashboard', 'method' => 'dashboard']], $container->getDefinition(DashboardListener::class)->getTag('kernel.event_listener'));
+    self::assertFalse($container->getDefinition(CacheAdmin::class)->isPublic());
+    self::assertFalse(self::loadExtension()->hasDefinition(CacheAdmin::class), 'Not without admin-bundle.');
+  }
+
+  public function testPrependAddsThePageModuleOfTheCachesToAdminBundle(): void
+  {
+    $container = new ContainerBuilder();
+    $container->registerExtension(new AustralAdminExtension());
+    $extension = new AustralCacheExtension();
+    $container->registerExtension($extension);
+
+    $extension->prepend($container);
+
+    $module = $container->getExtensionConfig('austral_admin')[0]['modules']['cache'] ?? null;
+    self::assertIsArray($module);
+    self::assertSame(CacheAdmin::class, $module['class']);
+    self::assertSame(['index' => 'index'], $module['actions']);
+  }
+
   public function testTheXmlNamespace(): void
   {
     self::assertSame('https://austral.dev/schema/dic/austral_cache', new AustralCacheExtension()->getNamespace());
@@ -334,6 +383,7 @@ final class ContainerTest extends TestCase
       EntityCacheListener::class,
       CacheRebuildListener::class,
       CacheRebuildCommand::class,
+      CacheInspector::class,
     ];
   }
 

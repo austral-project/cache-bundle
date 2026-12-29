@@ -1,0 +1,25 @@
+# Services of the bridge with admin-bundle (the page of the caches and the values of the dashboard), loaded only when
+# AustralAdminBundle is enabled (AustralCacheExtension); its module is in src/Bridge/Admin/austral_admin.yaml.
+services:
+
+  ##### Page module "cache": the entries of the pools, the buttons that clear them
+  Austral\CacheBundle\Bridge\Admin\CacheAdmin:
+    arguments:
+      $inspector:   '@Austral\CacheBundle\Inspector\CacheInspector'
+      $renderCache: '@Austral\CacheBundle\Cache\RenderCache'
+      $resultCache: '@Austral\CacheBundle\Cache\ResultCache'
+      $csrf:        '@Austral\AdminBundle\Security\CsrfGuard'
+      $urls:        '@Austral\AdminBundle\Routing\AdminUrlGenerator'
+    tags:
+      - { name: austral.admin }
+
+  ##### Dashboard: the tile "cache" and the action "Clear the cache of the results"
+  Austral\CacheBundle\Bridge\Admin\DashboardListener:
+    arguments:
+      $modules:      '@Austral\AdminBundle\Module\ModuleRegistry'
+      $moduleAccess: '@Austral\AdminBundle\Security\ModuleAccess'
+      $urls:         '@Austral\AdminBundle\Routing\AdminUrlGenerator'
+      $inspector:    '@Austral\CacheBundle\Inspector\CacheInspector'
+      $resultCache:  '@Austral\CacheBundle\Cache\ResultCache'
+    tags:
+      - { name: kernel.event_listener, event: austral.admin.dashboard, method: dashboard }

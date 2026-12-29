@@ -1,0 +1,51 @@
+# Texts of cache-bundle in the administration (admin-bundle, domain austral)
+pages:
+  names:
+    cache:
+      singular:                                 Cache
+      plural:                                   Cache
+
+cache:
+  pools:
+    render:
+      title:                                    Renders
+      description:                              'The HTML kept by the renders of the site (the blocks, the libraries, the navigations…), cleared when the elements they use are saved.'
+    result:
+      title:                                    Results
+      description:                              'The results of the queries of the database kept by the bundles, cleared when the elements they read are saved.'
+  count:                                        '{0} No entry|{1} 1 entry|]1,Inf[ %count% entries'
+  stale_count:                                  '{1} 1 entry to rebuild|]1,Inf[ %count% entries to rebuild'
+  empty:                                        'The cache is empty.'
+  disabled:                                     'This cache is not enabled.'
+  unavailable:                                  'The entries of this cache cannot be read here (a cache pool of the application, a cache disabled or a server that cannot be reached).'
+  truncated:                                    'Only the first %listed% entries are listed: show the entries of a type to see the others.'
+  all:                                          All the types
+  show:                                         Show the entries
+  fields:
+    expires:                                    'Expires on %date%'
+    never:                                      No expiration
+    stale:                                      To rebuild
+  actions:
+    clear_render:                               Clear the cache of the renders
+    clear_result:                               Clear the cache of the results
+    clear_type:                                 'Clear %type%'
+  confirm:
+    clear_render:                               'Clear the cache of all the renders? They are rebuilt by the next visits.'
+    clear_result:                               'Clear the cache of the results? They are read again from the database by the next visits.'
+    clear_type:                                 'Clear the renders of %type%? They are rebuilt by the next visits.'
+  flash:
+    disabled:                                   'This cache is not enabled.'
+    failed:                                     'The cache could not be cleared.'
+    cleared:
+      render:                                   'The cache of the renders is cleared.'
+      result:                                   'The cache of the results is cleared.'
+      type:                                     'The renders of this type are cleared.'
+
+dashboard:
+  tiles:
+    cache:
+      entitled:                                 'Entries in cache: renders · results'
+  actions:
+    cache_result:
+      entitled:                                 Clear the cache of the results
+      confirm:                                  'Clear the cache of the results? They are read again from the database by the next visits.'

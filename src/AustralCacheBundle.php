@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Austral\CacheBundle;
 
+use Austral\CacheBundle\DependencyInjection\Compiler\CacheInspectorPass;
 use Austral\CacheBundle\DependencyInjection\Compiler\ResultKeyPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
@@ -33,6 +34,8 @@ class AustralCacheBundle extends Bundle
   {
     parent::build($container);
     $container->addCompilerPass(new ResultKeyPass());
+    // After the CachePoolPass of symfony/cache (priority 32), which sets the namespaces of the pools
+    $container->addCompilerPass(new CacheInspectorPass());
   }
 
   /**

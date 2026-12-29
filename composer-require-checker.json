@@ -1,0 +1,30 @@
+{
+  "symbol-whitelist": [
+    "Austral\\AdminBundle\\Admin\\Admin",
+    "Austral\\AdminBundle\\Dashboard\\Action",
+    "Austral\\AdminBundle\\Dashboard\\Tile",
+    "Austral\\AdminBundle\\DependencyInjection\\AdminModulesPrepender",
+    "Austral\\AdminBundle\\Event\\DashboardEvent",
+    "Austral\\AdminBundle\\Event\\PageAdminEvent",
+    "Austral\\AdminBundle\\Module\\ModuleAction",
+    "Austral\\AdminBundle\\Module\\ModuleRegistry",
+    "Austral\\AdminBundle\\Page\\FormPage",
+    "Austral\\AdminBundle\\Routing\\AdminUrlGenerator",
+    "Austral\\AdminBundle\\Security\\CsrfGuard",
+    "Austral\\AdminBundle\\Security\\ModuleAccess",
+    "Redis"
+  ],
+  "php-core-extensions": [
+    "Core",
+    "date",
+    "json",
+    "hash",
+    "pcre",
+    "Reflection",
+    "SPL",
+    "random",
+    "standard",
+    "mbstring"
+  ],
+  "scan-files": []
+}

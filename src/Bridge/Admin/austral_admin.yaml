@@ -1,0 +1,26 @@
+# Module of cache-bundle in admin-bundle, added before the configuration of the application
+# (AustralCacheExtension::prepend(), only when admin-bundle is enabled). The application changes or disables it in
+# config/packages/austral_admin.yaml:
+#
+#   austral_admin:
+#     modules:
+#       cache: { enabled: false }
+#
+# Its role (ROLE_CACHE, created by austral:admin:roles) gives the right to see the entries of the caches and to clear
+# them (the page, its buttons and the action of the dashboard). Its route can change: the bridge finds the module by
+# its Admin class.
+austral_admin:
+  modules:
+    cache:
+      name:                       Cache
+      picto:                      austral-picto/refresh
+      pictoTile:                  austral-picto/refresh
+      route:                      cache
+      class:                      Austral\CacheBundle\Bridge\Admin\CacheAdmin
+      translate:                  male_c
+      actions:
+        index:                    index
+      navigation:
+        position:                 1050
+      tile:
+        enabled:                  false

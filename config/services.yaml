@@ -34,6 +34,17 @@ services:
     tags:
       - { name: austral.cache.context_provider }
 
+  ##### Reading of the storage of the pools, for the administration ($render and $result are set by CacheInspectorPass
+  ##### from the pools of FrameworkBundle; null: the pool cannot be read)
+  Austral\CacheBundle\Inspector\CacheInspector:
+    arguments:
+      $render: ~
+      $result: ~
+      $logger: '@?logger'
+  austral.cache.inspector:
+    alias:  Austral\CacheBundle\Inspector\CacheInspector
+    public: true
+
   ##### Listeners
   # $resultKeys is set by ResultKeyPass from the austral.cache.result_key tags
   Austral\CacheBundle\Listener\EntityCacheListener:

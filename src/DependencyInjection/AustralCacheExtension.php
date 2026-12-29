@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Austral\CacheBundle\DependencyInjection;
 
+use Austral\AdminBundle\DependencyInjection\AdminModulesPrepender;
 use Austral\CacheBundle\Cache\CacheContextProviderInterface;
 use Austral\CacheBundle\Cache\RenderCache;
 use Austral\CacheBundle\Cache\ResultCache;
@@ -47,7 +48,8 @@ class AustralCacheExtension extends Extension implements PrependExtensionInterfa
 
   /**
    * Declares the two pools in FrameworkBundle (framework.cache.pools), so that they are created, cleared
-   * (cache:pool:clear austral_cache.render) and profiled like the pools of the application.
+   * (cache:pool:clear austral_cache.render) and profiled like the pools of the application; with admin-bundle, adds
+   * the page module of the caches (src/Bridge/Admin/austral_admin.yaml) before the configuration of the application.
    *
    * @param ContainerBuilder $container
    *
@@ -55,6 +57,11 @@ class AustralCacheExtension extends Extension implements PrependExtensionInterfa
    */
   public function prepend(ContainerBuilder $container): void
   {
+    // Bridge: the page module of the caches in admin-bundle, when it is enabled
+    if (class_exists(AdminModulesPrepender::class))
+    {
+      AdminModulesPrepender::prepend($container, \dirname(__DIR__).'/Bridge/Admin/austral_admin.yaml');
+    }
     if (!$container->hasExtension('framework'))
     {
       return;
@@ -117,6 +124,27 @@ class AustralCacheExtension extends Extension implements PrependExtensionInterfa
     }
     $container->getDefinition(ResultCache::class)->setArgument('$pool', $resultPool)->setArgument('$ttl', $config['ttl']);
     $container->getDefinition(RenderCache::class)->setArgument('$pool', $renderPool)->setArgument('$ttl', $config['ttl']);
+
+    // Bridge: the page of the caches and the values of the dashboard, when admin-bundle is enabled
+    if ($this->isBundleEnabled($container, 'AustralAdminBundle'))
+    {
+      $loader->load('bridge/admin.yaml');
+    }
+  }
+
+  /**
+   * isBundleEnabled
+   *
+   * @param ContainerBuilder $container
+   * @param string           $name      Name of the bundle in kernel.bundles
+   *
+   * @return bool
+   */
+  private function isBundleEnabled(ContainerBuilder $container, string $name): bool
+  {
+    $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+    return \is_array($bundles) && isset($bundles[$name]);
   }
 
   /**

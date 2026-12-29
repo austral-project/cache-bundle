@@ -1,0 +1,106 @@
+{#
+ # This file is part of the Austral Cache Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # Page of the caches (CacheAdmin), a card by pool (the renders, the results). Variables: module, limit and pools: name,
+ # enabled, contents (CacheContents, null when the pool cannot be read), groups (name, count, stale, url: the list of
+ # its entries, clear_url: the POST that clears a type of render, entries: the entries of the group that are listed),
+ # listed, truncated, type (the type whose entries are listed, null for every type), all_url, clear_url (the POST that
+ # clears the pool).
+ #
+ # The buttons that clear send a form in POST with the CSRF token of the admin; the confirmation modal of the layout
+ # asks before the submit (data-confirm). The name of a type is translated when the key cache.types.<name> exists
+ # (domain austral), shown as it is otherwise.
+ #}
+{%- extends '@AustralAdmin/module/page.html.twig' -%}
+{%- trans_default_domain 'austral' -%}
+
+{%- macro clear(url, label, question) -%}
+  <form method="post" action="{{ url }}" class="austral-cache-clear" data-confirm="{{ question }}" data-confirm-yes="{{ 'confirm.yes'|trans({}, 'austral') }}" data-confirm-no="{{ 'confirm.no'|trans({}, 'austral') }}" data-confirm-color="tertiary">
+    <input type="hidden" name="_token" value="{{ austral_admin_csrf_token() }}">
+    <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ label }}" theme="outline" color="tertiary" size="sm">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/refresh"/></twig:block>
+    </twig:Austral:Button>
+  </form>
+{%- endmacro -%}
+
+{%- block content -%}
+  {%- import _self as cache -%}
+  <twig:Austral:Headband title="{{ ('pages.names.' ~ module.definition.translationKey ~ '.plural')|trans }}" picto="{{ module.definition.picto }}">
+    <twig:block name="actions">
+      {{- include('@AustralAdmin/module/_languages.html.twig') -}}
+    </twig:block>
+  </twig:Austral:Headband>
+
+  {%- for pool in pools -%}
+    {%- set contents = pool.contents -%}
+    <section class="austral-admin-card austral-cache-pool austral-cache-pool--{{ pool.name }}" aria-labelledby="austral-cache-{{ pool.name }}">
+      <header class="austral-admin-card-header">
+        <h2 class="austral-admin-card-title" id="austral-cache-{{ pool.name }}">{{ ('cache.pools.' ~ pool.name ~ '.title')|trans }}</h2>
+        {%- if contents is not null -%}
+          <span class="austral-admin-card-meta">
+            {{- 'cache.count'|trans({'%count%': contents.count}) -}}
+            {%- if contents.stale > 0 %} · {{ 'cache.stale_count'|trans({'%count%': contents.stale}) }}{% endif -%}
+          </span>
+        {%- endif -%}
+      </header>
+      <twig:Austral:Text value="{{ ('cache.pools.' ~ pool.name ~ '.description')|trans|e }}"/>
+
+      {%- if not pool.enabled -%}
+        <twig:Austral:Text value="{{ 'cache.disabled'|trans|e }}"/>
+      {%- else -%}
+        <div class="austral-admin-row">
+          {{- cache.clear(pool.clear_url, ('cache.actions.clear_' ~ pool.name)|trans, ('cache.confirm.clear_' ~ pool.name)|trans) -}}
+          {%- if pool.type is not null -%}
+            <span class="austral-admin-row-end">
+              <twig:Austral:Button href="{{ pool.all_url }}" entitled="{{ 'cache.all'|trans }}" theme="ghost" size="sm"/>
+            </span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if contents is null -%}
+        <twig:Austral:Text value="{{ 'cache.unavailable'|trans|e }}"/>
+      {%- elseif contents.groups is empty -%}
+        <twig:Austral:Text value="{{ 'cache.empty'|trans|e }}"/>
+      {%- else -%}
+        {%- for group in pool.groups -%}
+          {%- set label_key = 'cache.types.' ~ group.name -%}
+          {%- set label = label_key|trans != label_key ? label_key|trans : group.name -%}
+          <details class="austral-cache-group" data-cache-type="{{ group.name }}"{{ group.entries is not empty ? ' open' }}>
+            <summary>
+              {{- label }} · {{ 'cache.count'|trans({'%count%': group.count}) -}}
+              {%- if group.stale > 0 %} · {{ 'cache.stale_count'|trans({'%count%': group.stale}) }}{% endif -%}
+            </summary>
+            <div class="austral-admin-row">
+              {%- if pool.type != group.name -%}
+                <twig:Austral:Button href="{{ group.url }}" entitled="{{ 'cache.show'|trans }}" theme="ghost" size="sm"/>
+              {%- endif -%}
+              {%- if group.clear_url is not null and pool.enabled -%}
+                <span class="austral-admin-row-end">
+                  {{- cache.clear(group.clear_url, 'cache.actions.clear_type'|trans({'%type%': label}), 'cache.confirm.clear_type'|trans({'%type%': label})) -}}
+                </span>
+              {%- endif -%}
+            </div>
+            {%- if group.entries is not empty -%}
+              <dl class="austral-admin-details austral-cache-entries">
+                {%- for entry in group.entries -%}
+                  <dt title="{{ entry.key }}">{{ entry.id != '' ? entry.id : entry.key }}</dt>
+                  <dd>
+                    {{- entry.size < 1024 ? entry.size ~ ' B' : (entry.size / 1024)|number_format(1) ~ ' KB' }} ·
+                    {{ entry.expiresAt is null ? 'cache.fields.never'|trans : 'cache.fields.expires'|trans({'%date%': entry.expiresAt|date('Y-m-d H:i')}) -}}
+                    {%- if entry.stale -%}<twig:Austral:Status status="warning" value="{{ 'cache.fields.stale'|trans }}"/>{%- endif -%}
+                  </dd>
+                {%- endfor -%}
+              </dl>
+            {%- endif -%}
+          </details>
+        {%- endfor -%}
+        {%- if pool.truncated -%}
+          <twig:Austral:Text value="{{ 'cache.truncated'|trans({'%listed%': pool.listed})|e }}"/>
+        {%- endif -%}
+      {%- endif -%}
+    </section>
+  {%- endfor -%}
+{%- endblock -%}

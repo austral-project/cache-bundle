@@ -1,0 +1,51 @@
+# Textes de cache-bundle dans l'administration (admin-bundle, domaine austral)
+pages:
+  names:
+    cache:
+      singular:                                 Cache
+      plural:                                   Cache
+
+cache:
+  pools:
+    render:
+      title:                                    Rendus
+      description:                              'Le HTML gardé par les rendus du site (les blocs, les bibliothèques, les navigations…), vidé quand les éléments qu''ils utilisent sont enregistrés.'
+    result:
+      title:                                    Résultats
+      description:                              'Les résultats des requêtes de la base de données gardés par les bundles, vidés quand les éléments qu''ils lisent sont enregistrés.'
+  count:                                        '{0} Aucune entrée|{1} 1 entrée|]1,Inf[ %count% entrées'
+  stale_count:                                  '{1} 1 entrée à reconstruire|]1,Inf[ %count% entrées à reconstruire'
+  empty:                                        'Le cache est vide.'
+  disabled:                                     "Ce cache n'est pas activé."
+  unavailable:                                  'Les entrées de ce cache ne peuvent pas être lues ici (un pool de cache de l''application, un cache désactivé ou un serveur injoignable).'
+  truncated:                                    'Seules les %listed% premières entrées sont listées : affichez les entrées d''un type pour voir les autres.'
+  all:                                          Tous les types
+  show:                                         Afficher les entrées
+  fields:
+    expires:                                    'Expire le %date%'
+    never:                                      Sans expiration
+    stale:                                      À reconstruire
+  actions:
+    clear_render:                               Vider le cache des rendus
+    clear_result:                               Vider le cache des résultats
+    clear_type:                                 'Vider %type%'
+  confirm:
+    clear_render:                               'Vider le cache de tous les rendus ? Ils sont reconstruits par les prochaines visites.'
+    clear_result:                               'Vider le cache des résultats ? Ils sont relus dans la base de données par les prochaines visites.'
+    clear_type:                                 'Vider les rendus de %type% ? Ils sont reconstruits par les prochaines visites.'
+  flash:
+    disabled:                                   "Ce cache n'est pas activé."
+    failed:                                     "Le cache n'a pas pu être vidé."
+    cleared:
+      render:                                   'Le cache des rendus est vidé.'
+      result:                                   'Le cache des résultats est vidé.'
+      type:                                     'Les rendus de ce type sont vidés.'
+
+dashboard:
+  tiles:
+    cache:
+      entitled:                                 'Entrées en cache : rendus · résultats'
+  actions:
+    cache_result:
+      entitled:                                 Vider le cache des résultats
+      confirm:                                  'Vider le cache des résultats ? Ils sont relus dans la base de données par les prochaines visites.'
