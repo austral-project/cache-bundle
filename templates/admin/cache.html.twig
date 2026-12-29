@@ -26,7 +26,7 @@
         <div class="austral-admin-row pdb10">
           <twig:Austral:Title htmlTag="h2" size="md" value="{{ ('cache.pools.' ~ pool.name ~ '.title')|trans({}, 'austral')|e }}" id="austral-cache-{{ pool.name }}-title"/>
           {%- if contents is not null -%}
-            <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': contents.count}, 'austral') }}"/>
+            <twig:Austral:Status status="info" value="{{ 'cache.count'|trans({'%count%': contents.count}, 'austral') }}"/>
             {%- if contents.stale > 0 -%}
               <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': contents.stale}, 'austral') }}"/>
             {%- endif -%}
@@ -57,7 +57,7 @@
             <div class="austral-cache-group pdb10" data-cache-type="{{ group.name }}">
               <twig:Austral:Card id="austral-cache-{{ pool.name }}-{{ group.name }}" title="{{ label }}" collapsible="{{ true }}" open="{{ pool.type == group.name }}">
                 <twig:block name="actions">
-                  <twig:Austral:Tag size="sm" value="{{ 'cache.count'|trans({'%count%': group.count}, 'austral') }}"/>
+                  <twig:Austral:Status status="neutral" value="{{ 'cache.count'|trans({'%count%': group.count}, 'austral') }}"/>
                   {%- if group.stale > 0 -%}
                     <twig:Austral:Status status="warning" value="{{ 'cache.stale_count'|trans({'%count%': group.stale}, 'austral') }}"/>
                   {%- endif -%}
