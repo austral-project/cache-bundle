@@ -143,6 +143,20 @@ class RenderCache implements ResetInterface
   }
 
   /**
+   * delete
+   * Deletes entries of the pool by their keys: the entries kept in the pool by other services than the renders (the
+   * index of the URLs of seo-bundle...), which have no tag of render.
+   *
+   * @param list<string> $keys
+   *
+   * @return bool
+   */
+  public function delete(array $keys): bool
+  {
+    return [] === $keys || !$this->pool instanceof \Psr\Cache\CacheItemPoolInterface || $this->pool->deleteItems($keys);
+  }
+
+  /**
    * Key of a render in the current context.
    *
    * @param string     $name

@@ -24,6 +24,7 @@ use Austral\CacheBundle\Inspector\CacheEntry;
 use Austral\CacheBundle\Inspector\CacheInspector;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -32,6 +33,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * The page module of the caches: the entries of the pools by type (a limited list, a type chosen), and the clears in
@@ -180,6 +182,32 @@ final class CacheAdminTest extends TestCase
     $this->call($this->post(CacheAdmin::CLEAR_RENDER));
     self::assertSame(0, $this->inspector()->inspect(CacheInspector::RENDER)?->getCount());
     self::assertSame(1, $this->inspector()->inspect(CacheInspector::RESULT)?->getCount());
+  }
+
+  /**
+   * testTheEntriesOfAnotherServiceInThePoolOfTheRenders
+   * An entry kept in the pool of the renders by another service than RenderCache (the index of the URLs of seo-bundle,
+   * tag austral_seo.index): listed by its type and cleared by its key.
+   *
+   * @return void
+   */
+  public function testTheEntriesOfAnotherServiceInThePoolOfTheRenders(): void
+  {
+    new TagAwareAdapter($this->renderPool)->get('austral_seo.index.fr', static function (ItemInterface $item): array {
+      $item->tag(['austral_seo.index']);
+
+      return ['/' => 1];
+    });
+
+    $render = $this->call(Request::create('/austral-admin/cache', 'GET', ['pool' => 'render', 'type' => 'austral_seo']))->getVars()['pools'][0];
+    $seo = array_values(array_filter($render['groups'], static fn (array $group): bool => 'austral_seo' === $group['name']))[0];
+    self::assertSame(['austral_seo.index.fr'], array_map(static fn (CacheEntry $entry): string => $entry->getKey(), $seo['entries']));
+
+    $request = $this->post(CacheAdmin::CLEAR_TYPE, self::TOKEN, 'austral_seo');
+    $this->call($request);
+    self::assertArrayNotHasKey('austral_seo', $this->inspector()->inspect(CacheInspector::RENDER)?->getGroups() ?? []);
+    self::assertSame(['success' => ['cache.flash.cleared.type']], $this->flashes($request));
+    self::assertSame(3, $this->inspector()->inspect(CacheInspector::RENDER)?->getCount(), 'The renders are kept.');
   }
 
   /**

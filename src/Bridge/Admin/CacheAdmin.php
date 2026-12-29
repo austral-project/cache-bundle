@@ -133,7 +133,7 @@ final class CacheAdmin extends Admin
     {
       $type = $pool === $chosenPool ? $chosenType : null;
       $contents = $this->inspector->inspect($pool, [], null === $type ? self::LIMIT : 0);
-      $listed = null === $type || null === $contents ? $contents : $this->inspector->inspect($pool, [$this->prefix($pool, $type)], self::LIMIT);
+      $listed = null === $type || null === $contents ? $contents : $this->inspector->inspect($pool, $this->prefixes($pool, $type), self::LIMIT);
       $groups = [];
       foreach ($contents?->getGroups() ?? [] as $name => $group)
       {
@@ -161,17 +161,25 @@ final class CacheAdmin extends Admin
   }
 
   /**
-   * prefix
-   * The beginning of the keys of a type: the renders of a name (RenderCache::key()), the results of a group.
+   * prefixes
+   * The beginnings of the keys of a type: the renders of a name (RenderCache::key()) and the entries that other services
+   * keep in the pool of the renders under this name (the index of the URLs of seo-bundle: austral_seo.index...), the
+   * results of a group.
    *
    * @param string $pool
    * @param string $type
    *
-   * @return string
+   * @return list<string>
    */
-  private function prefix(string $pool, string $type): string
+  private function prefixes(string $pool, string $type): array
   {
-    return (CacheInspector::RENDER === $pool ? CacheTag::forRender($type) : CacheTag::sanitize($type)).'.';
+    $prefixes = [CacheTag::sanitize($type).'.'];
+    if (CacheInspector::RENDER === $pool)
+    {
+      array_unshift($prefixes, CacheTag::forRender($type).'.');
+    }
+
+    return $prefixes;
   }
 
   /**
@@ -201,7 +209,11 @@ final class CacheAdmin extends Admin
     elseif (self::CLEAR_TYPE === $operation && self::isType($type))
     {
       $enabled = $this->renderCache->isEnabled();
+      // The renders of the name by their tag, the other entries of the type (without tag of render) by their keys
       $done = $this->renderCache->invalidate($type);
+      $others = $this->inspector->inspect(CacheInspector::RENDER, [CacheTag::sanitize($type).'.'], \PHP_INT_MAX);
+      $keys = array_map(static fn (CacheEntry $entry): string => $entry->getKey(), $others?->getEntries() ?? []);
+      $done = $this->renderCache->delete($keys) && $done;
     }
     else
     {
